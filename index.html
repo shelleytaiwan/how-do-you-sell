@@ -157,7 +157,7 @@ rt{font-size:22px;font-weight:400;color:var(--muted);letter-spacing:0}
     <button class="x" data-close>×</button>
     <h2>⚙️ 設定</h2>
     <h3>聲音</h3>
-    <div class="field"><label>問題（女聲）</label><select id="vMale"></select></div>
+    <div class="field"><label>問題（模擬男聲）</label><select id="vMale"></select></div>
     <div class="field"><label>回答（女聲）</label><select id="vFemale"></select></div>
     <div class="field"><label>語速 <span id="rateV"></span></label><input type="range" id="rate" min="0.5" max="1.2" step="0.05"></div>
     <button class="btn small" id="vTest">🔊 試聽</button>
@@ -291,7 +291,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'
 
 /* ---------- 語音 ---------- */
 let voices=[];
-// 全女生標準中文（2026-12-19 使用者定）：問題回答都女聲，Eddy 等一律禁用
+// 模擬男聲（2026-12-19 查使用者 text-to-speech 工具實作）：問題用女聲標準中文音調壓低 0.6 模擬男聲，回答女聲標準；真雲揚需 edge-tts 生成 mp3，瀏覽器即時朗讀做不到。Eddy 等一律禁用
 const BANNED=/eddy|reed|rock?k?o|rocco|grandpa|yunxi|雲希|云希|yunyang|雲揚|云扬|kangkang|康康|zhiwei|志偉|志伟|li-?mu/i;
 const FEMALE_TW=/meijia|美佳|hsiaochen|曉臻|hsiaoyu|曉雨|hanhan|yating|雅婷/i;
 const FEMALE_CN=/tingting|婷婷|xiaoxiao|曉曉|晓晓|huihui|慧慧|yaoyao|瑶瑶|xiaoyi|晓伊|yu-?shu/i;
@@ -323,6 +323,7 @@ function speak(text, role){
   u.lang = v ? v.lang : (state.sc==='trad'?'zh-TW':'zh-CN');
   if(v) u.voice=v;
   u.rate=LS.get('rate',0.85);
+  u.pitch = role==='male' ? 0.6 : 1; // 模擬男聲：同 text-to-speech 工具 pitch*0.6
   speechSynthesis.speak(u);
 }
 function fillVoiceSelects(){
